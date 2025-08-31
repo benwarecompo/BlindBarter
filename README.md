@@ -1,157 +1,134 @@
-# FHE Weight Trend (Zama FHEVM)
+# Blind Barter — Private Fairness Check (Zama FHEVM)
 
-A minimal, privacy-first **“weight tracker without the weight”** built on **Zama’s FHEVM**. Each user submits their weight as an encrypted `euint16`. The contract stores only the encrypted current weight and returns an **encrypted trend** when a new value is submitted:
+A production‑ready dApp that lets two parties propose their valuations **privately** and proves on‑chain whether the swap is **fair within a tolerance** (±X%). Raw numbers never leave the browser.
 
-* `0` = **DOWN** (↓)
-* `1` = **SAME** (→, also used for the first submission)
-* `2` = **UP** (↑)
-
-No raw weights are revealed on-chain. The trend result is made **publicly decryptable** for a simple UI.
+> **Network:** Sepolia
 
 ---
 
-## ✨ Features
+## ✨ What it does
 
-* **Fully homomorphic flow** using `@fhevm/solidity` (official Zama library only)
-* Private storage of the user’s current weight (`euint16`)
-* On submit: encrypted comparison with previous weight → public trend (0/1/2)
-* Optional functions to let a user decrypt their own current weight (via EIP‑712)
-* Clean, CDN-only frontend using **Zama Relayer SDK** + **ethers v6**
-
----
-
-## 🧱 Tech Stack
-
-* **Solidity** (`@fhevm/solidity`) — encrypted types and FHE operations
-* **Zama Relayer SDK** (browser, via CDN) — encryption, EIP‑712 user decryption, public decryption
-* **ethers v6** — contract calls
-* **Hardhat** (contracts) — compile/deploy
-* Network: **Sepolia**
+* **Blind valuations:** Each party encrypts a 64‑bit integer valuation in the browser using Zama’s Relayer SDK. The contract receives only ciphertext handles.
+* **Homomorphic fairness check:** On‑chain, the contract computes whether the exchange is fair within ±X% using FHE arithmetic over ciphertexts. Criterion (symmetric):
+  `max(A,B) * 10_000 ≤ min(A,B) * (10_000 + tolBps)`
+  (basis‑points math, no division, all in `euint64`).
+* **Zero disclosure:** The contract returns **only an encrypted boolean** (fair/not). Parties or the public (depending on ACL) decrypt the flag off‑chain.
+* **Official stack only:** Solidity `@fhevm/solidity` + Relayer SDK (`createInstance`, `createEncryptedInput`, `publicDecrypt`).
 
 ---
 
-## ⚙️ Smart Contract
+## 🧩 Architecture
 
-Contract: `FHEWeightTrend` (Sepolia)
-
-```txt
-Address: 0xfbe76c2f2944e73816f23947961a0cbc610bf386
-KMS:     0x1364cBBf2cDF5032C47d8226a6f6FBD2AFCDacAC
-```
-
-### Key storage & logic
-
-* `mapping(address => euint16) _lastWeight;`
-* `mapping(address => bool) _hasWeight;`
-* On `submitWeight(...)`, the contract compares the new encrypted value to the stored one and emits the trend as ciphertext (publicly decryptable).
-
-### Public interface
-
-* `submitWeight(externalEuint16 weightExt, bytes proof) returns (euint8)` — returns encrypted trend; emits `WeightSubmitted(address user, bytes32 trendHandle)`.
-* `hasWeight(address user) view returns (bool)` — whether the user has ever submitted a weight.
-* `getMyWeightHandle() view returns (bytes32)` — your current weight ciphertext handle (for private decryption via Relayer SDK).
-* `makeMyWeightPublic()` — opt‑in to public decryption of your current weight.
-
-> **FHE rules** followed: no FHE ops in view/pure; proper ACL via `FHE.allowThis`, `FHE.allow`, and public trend via `FHE.makePubliclyDecryptable`.
+1. **Frontend (static HTML)** encrypts each valuation as `euint64` (Relayer SDK → handle + `inputProof`).
+2. **Smart contract** (FHEVM) ingests ciphertexts; when both are present, computes the fairness predicate with FHE ops (`FHE.lt`, `FHE.select`, `FHE.mul`, `FHE.le`).
+3. **Decryption**: The result `ebool` is made publicly decryptable for easy UX (can be changed to user‑only via EIP‑712 `userDecrypt`).
 
 ---
 
-## 🖥️ Frontend
+## 🛠️ Main features
 
-* Single-page static app (no build needed) under:
-
-```
-frontend/public/index.html
-```
-
-* Uses CDN scripts:
-
-  * `https://cdn.zama.ai/relayer-sdk-js/0.1.2/relayer-sdk-js.js`
-  * `https://cdn.jsdelivr.net/npm/ethers@6.15.0/+esm`
-
-### Hard‑coded frontend constants
-
-Inside `frontend/public/index.html` you’ll see these constants — adjust if you redeploy:
-
-```js
-const CONTRACT_ADDRESS = "0xfbe76c2f2944e73816f23947961a0cbc610bf386";
-const KMS_ADDRESS      = "0x1364cBBf2cDF5032C47d8226a6f6FBD2AFCDacAC";
-const RELAYER_URL      = "https://relayer.testnet.zama.cloud";
-const GATEWAY_URL      = "https://gateway.sepolia.zama.ai/";
-```
-
-> The page is served with `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` via meta tags; open it over `http(s)://`, not via `file://`.
+* End‑to‑end **private fairness** check (±X% in basis points).
+* **No plaintext** valuations on chain or server.
+* **Event‑driven UX** (`FairnessComputed`) and graceful handling when the counterparty hasn’t submitted yet.
+* Works from **any static host** (single file app in `frontend/public/index.html`).
+* Radically different, modern UI themes; logic stays identical.
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Quick start
 
-### Prerequisites
+### 1) Download
 
-* Node.js 18+ (for running a dev static server)
-* A browser wallet (MetaMask)
-* Sepolia ETH for gas
+Choose one:
 
-### Quick run (static hosting)
+* **Clone**
 
-Use any static server to serve `frontend/public`:
+  ```bash
+  git clone https://github.com/<OWNER>/<REPO>.git
+  cd <REPO>
+  ```
+* **Download ZIP**
+  [https://github.com/](https://github.com/)**<OWNER>/<REPO>**/archive/refs/heads/main.zip
+
+> Replace `<OWNER>/<REPO>` with your repository slug.
+
+### 2) Serve the frontend
+
+**Option A: Static server (recommended)**
 
 ```bash
-# from repo root
-npx serve frontend/public -l 5173
-# or
-npx http-server frontend/public -p 5173 --cors
-# or
-python3 -m http.server 5173 --directory frontend/public
+npx serve frontend/public -l 3002
+# open http://localhost:3002
 ```
 
-Open: `http://localhost:5173` and:
-
-1. **Connect Wallet** (the app will switch to Sepolia).
-2. Enter an **integer weight** (`0..65535`).
-3. Click **Submit & Compare** → read the **Trend** (↓ / → / ↑).
-
----
-
-## 🔐 Relayer SDK Notes (frontend)
-
-* Encryption: `relayer.createEncryptedInput(CONTRACT_ADDRESS, user).add16(weight)` → `{ handles, inputProof }`.
-* Submit: `contract.submitWeight(handles[0], inputProof)`.
-* Trend decryption (public): `relayer.publicDecrypt([trendHandle])` → `0|1|2`.
-* (Optional) Private decryption of your weight: `relayer.userDecrypt(...)` with EIP‑712 signature.
-
-**Do not** use deprecated/unsupported packages (e.g. `@fhevm-js/relayer`).
-
----
-
-## 📁 Repo Structure
-
-```
-├─ contracts/
-│  └─ FHEWeightTrend.sol
-├─ frontend/
-│  └─ public/
-│     └─ index.html  # CDN-only SPA
-├─ hardhat.config.ts (or .js)
-└─ README.md
-```
-
----
-
-## 🧪 Local Contract (optional)
-
-If you want to develop the contract yourself:
+**Option B: Node ESM server (if you use `server.js`)**
 
 ```bash
 npm i
-npx hardhat compile
-# deploy to Sepolia with your script, then update CONTRACT_ADDRESS in index.html
+# optional: echo -e "HOST=0.0.0.0\nPORT=3002" > .env
+npm run start
+# open http://localhost:3002
 ```
 
-> Remember: keep using only `@fhevm/solidity/lib/FHE.sol` and configure network via `SepoliaConfig`.
+Requirements: **Node 18+**, MetaMask (or any EIP‑1193 wallet), and a small amount of Sepolia ETH for gas.
 
+---
 
-## 📝 License
+## 🖥️ Using the dApp
 
-MIT — feel free to use and adapt.
+1. **Connect Wallet** (switch to **Sepolia** if prompted).
+2. **Create** a barter: set `Counterparty` and `Tolerance (%)` (e.g., 5 → ±5%, i.e., 500 bps). You’ll get a `barterId`.
+3. Both parties **enter a valuation** (same units, e.g., cents) and click **Submit & Maybe Compute**. If only one side submitted, the app waits for the other.
+4. Click **Force Compute** (optional) once both valuations exist.
+5. Click **Decrypt Result** to reveal the flag:
+
+   * ✅ *Fair Exchange*
+   * ⛔ *Not Fair*
+
+---
+
+## 🔐 Contract overview
+
+* Library: `@fhevm/solidity/lib/FHE.sol`
+* Types: `euint64` for valuations, `ebool` for result
+* Core ops: `FHE.lt`, `FHE.select`, `FHE.mul`, `FHE.le`
+* ACL: result is decryptable by both parties and marked **publicly decryptable** for the demo UI.
+* Key functions:
+
+  * `createBarter(address counterparty, uint16 tolBps) → uint256 id`
+  * `submitValuation(uint256 id, bytes32 handle, bytes proof)`
+  * `submitAndCompute(uint256 id, bytes32 handle, bytes proof) → ebool`
+  * `computeFairness(uint256 id) → ebool`
+  * `getResultHandle(uint256 id) → bytes32`
+
+---
+
+## ⚙️ Configuration
+
+* **Contract address** can be edited in the input field at the top of the UI. Default:
+  `0x31aEeaf592237e405c2f31cc03Cc18d93634013c` (Sepolia)
+* **Tolerance** is UI‑supplied (converted to basis points on‑chain).
+* **Decryption mode**: demo uses `publicDecrypt`; switch to `userDecrypt` if you prefer participant‑only access.
+
+---
+
+## 🧪 Troubleshooting
+
+* **No result yet**: the counterparty likely hasn’t submitted; press **Info**, then **Decrypt Result** after both submit.
+* **Receipt parsing**: the UI always `await tx.wait()` before parsing logs.
+* **Network mismatch**: switch your wallet to **Sepolia** and reload.
+* **Static serving**: if COOP/COEP warnings appear, prefer the provided static server or a simple host that respects module headers.
+
+---
+
+## 📚 References
+
+* Zama Solidity FHE operations: [https://docs.zama.ai/protocol/solidity-guides/smart-contract/operations/](https://docs.zama.ai/protocol/solidity-guides/smart-contract/operations/)
+* Relayer SDK Guides: [https://docs.zama.ai/protocol/relayer-sdk-guides/](https://docs.zama.ai/protocol/relayer-sdk-guides/)
+
+---
+
+## 📄 License
+
+MIT (or your preferred OSS license).
 

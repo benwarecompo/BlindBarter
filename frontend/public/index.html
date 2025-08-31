@@ -1,258 +1,474 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta http-equiv="Cross-Origin-Opener-Policy" content="same-origin" />
-    <meta http-equiv="Cross-Origin-Embedder-Policy" content="require-corp" />
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>⚖️ FHE Weight Trend — Zama FHEVM</title>
-    <style>
-      /* ========= Fresh, bright palette (distinct from earlier dark designs) ========= */
-      :root{
-        --bg:#faf7f2;           /* warm cream */
-        --ink:#101729;          /* near-black text */
-        --muted:#58627a;        /* slate */
-        --card:#ffffff;         /* pure white cards */
-        --stroke:#e7e4df;       /* light border */
-        --primary:#0ea5a4;      /* teal */
-        --primary-2:#22c55e;    /* mint */
-        --accent:#8b5cf6;       /* violet */
-        --warn:#fb923c;         /* orange */
-        --ok:#16a34a;           /* green */
-        --bad:#dc2626;          /* red */
-        --shadow:0 8px 30px rgba(16,23,41,.08);
-      }
+<head>
+  <meta http-equiv="Cross-Origin-Opener-Policy" content="same-origin" />
+  <meta http-equiv="Cross-Origin-Embedder-Policy" content="require-corp" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🤝 Blind Barter · Private Fairness Check (FHEVM)</title>
+  <style>
+  /* ===============================
+     NOCTURNE NEON GRID (radically different)
+     Dark, high-contrast, neon accents, sidebar layout
+     =============================== */
+  @import url('https://fonts.googleapis.com/css2?family=General+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+  :root{
+    --bg:#0b0f1a;       /* page background */
+    --card:#0f172a;     /* card bg */
+    --ink:#e5e7eb;      /* primary text */
+    --muted:#9ca3af;    /* secondary text */
+    --line:rgba(148,163,184,.25);
+    --violet:#a78bfa;   /* accents */
+    --cyan:#22d3ee;
+    --pink:#f472b6;
+    --lime:#84cc16;
+    --danger:#fb7185;
+    --radius:18px;
+    --shadow:0 24px 60px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; color:var(--ink); font-family:"General Sans", ui-sans-serif, system-ui, -apple-system, Segoe UI, Inter, Roboto, sans-serif;
+    background:
+      radial-gradient(1100px 800px at -10% -15%, rgba(167,139,250,.14), transparent 60%),
+      radial-gradient(1000px 800px at 120% 0%, rgba(34,211,238,.10), transparent 60%),
+      radial-gradient(1200px 900px at 50% 120%, rgba(244,114,182,.08), transparent 60%),
+      #0b0f1a;
+    overflow-x:hidden;
+  }
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.25;mix-blend-mode:screen;
+    background-image:linear-gradient(transparent 23px, rgba(255,255,255,.05) 24px), linear-gradient(90deg, transparent 23px, rgba(255,255,255,.05) 24px);
+    background-size:24px 24px,24px 24px;
+  }
 
-      *{margin:0;padding:0;box-sizing:border-box}
-      body{
-        font-family:"Inter",ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-        color:var(--ink);
-        background:
-          radial-gradient(900px 600px at -10% -20%, rgba(142,221,220,.22), transparent 60%),
-          radial-gradient(800px 500px at 115% 10%, rgba(229,201,255,.35), transparent 55%),
-          repeating-linear-gradient( 90deg, rgba(16,23,41,.03), rgba(16,23,41,.03) 1px, transparent 1px, transparent 18px),
-          repeating-linear-gradient(  0deg, rgba(16,23,41,.025), rgba(16,23,41,.025) 1px, transparent 1px, transparent 18px),
-          var(--bg);
-        min-height:100vh;
-      }
+  .shell{display:grid;grid-template-columns:300px 1fr;gap:22px;max-width:1200px;margin:0 auto;padding:28px 18px 90px}
+  @media (max-width: 980px){ .shell{grid-template-columns:1fr} .sidebar{order:2} .main{order:1} }
 
-      .page{max-width:1080px;margin:0 auto;padding:32px 16px 72px}
+  .sidebar{position:relative}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .panel::after{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:40px;transform:rotate(22deg);
+    background:radial-gradient(140px 140px at 60% 40%, rgba(167,139,250,.16), transparent 60%)}
 
-      /* ===== Header (minimal) ===== */
-      header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px}
-      .brand{display:flex;gap:10px;align-items:center}
-      .brand h1{font-size:clamp(22px,3.2vw,30px);font-weight:900;letter-spacing:.2px}
-      .tag{padding:6px 10px;border-radius:999px;border:1px solid var(--stroke);background:#fff;color:var(--muted);font-weight:700}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .logo{width:44px;height:44px;border-radius:12px;background:
+    conic-gradient(from 220deg,var(--violet),var(--cyan),var(--pink),var(--violet));
+    box-shadow:0 8px 30px rgba(167,139,250,.35);position:relative}
+  .logo::after{content:"";position:absolute;inset:8px;border-radius:9px;background:#fff;opacity:.2;mix-blend-mode:overlay}
+  .brand h1{margin:0;font-size:18px;font-weight:700;letter-spacing:.3px}
+  .subtitle{font-size:12px;color:var(--muted);margin-top:2px}
 
-      /* ===== Layout: sidebar + main (distinct positioning) ===== */
-      .grid{display:grid;grid-template-columns:320px 1fr;gap:18px}
-      @media (max-width:980px){.grid{grid-template-columns:1fr}}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;border:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(167,139,250,.15),rgba(34,211,238,.08));color:#dbeafe;font-weight:800;font-size:12px}
 
-      .card{background:var(--card);border:1px solid var(--stroke);border-radius:18px;box-shadow:var(--shadow);padding:18px}
-      .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.55px;color:var(--muted);margin-bottom:10px;font-weight:900}
+  .field{margin-bottom:12px}
+  .field label{display:block;margin-bottom:6px;font-size:12px;color:#cbd5e1;font-weight:700}
+  .field input{width:100%;padding:12px 12px;border-radius:12px;border:1px solid var(--line);background:#0b1220;color:var(--ink);font-size:14px;outline:none;
+    transition:border-color .15s ease, box-shadow .15s ease}
+  .field input:focus{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(34,211,238,.18)}
 
-      /* Sidebar cards */
-      .side .card:not(:last-child){margin-bottom:18px}
-      .pill{display:inline-flex;gap:8px;align-items:center;padding:8px 12px;border-radius:999px;border:1px solid var(--stroke);background:#fff;color:var(--muted);font-weight:800}
-      .btn{appearance:none;border:0;cursor:pointer;padding:14px 16px;border-radius:12px;font-weight:900;letter-spacing:.3px;transition:transform .12s ease, box-shadow .18s ease}
-      .btn:active{transform:translateY(1px)}
-      .btn:disabled{opacity:.55;cursor:not-allowed}
-      .b-connect{background:linear-gradient(135deg,#a7f3d0,#86efac);color:#083a2a;box-shadow:var(--shadow)}
-      .b-action{background:linear-gradient(135deg,#c7d2fe,#8b5cf6);color:#20183c;box-shadow:var(--shadow)}
+  .btn{appearance:none;border:0;cursor:pointer;padding:12px 14px;border-radius:12px;font-weight:800;letter-spacing:.2px;
+    transition:transform .12s ease, filter .12s ease, box-shadow .12s ease}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn.primary{background:linear-gradient(180deg,var(--violet),#7c3aed);color:#fff;box-shadow:0 10px 20px rgba(124,58,237,.35)}
+  .btn.primary:hover:not(:disabled){transform:translateY(-2px)}
+  .btn.alt{background:linear-gradient(180deg,var(--cyan),#0ea5e9);color:#071019;box-shadow:0 10px 20px rgba(14,165,233,.35)}
+  .btn.ghost{background:#0b1220;border:1px solid var(--line);color:#e5e7eb}
+  .btn.danger{background:linear-gradient(180deg,#f43f5e,#be123c);color:#fff;box-shadow:0 10px 20px rgba(244,63,94,.35)}
 
-      /* Main action card */
-      .row{display:grid;grid-template-columns:1fr;gap:12px;margin:10px 0}
-      .row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
-      label{display:block;font-size:12px;color:var(--muted);margin:2px 2px 6px}
-      input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--stroke);background:#fff;color:var(--ink);font-size:18px;font-weight:800;outline:none;transition:border-color .2s ease, box-shadow .2s ease;text-align:center}
-      input:focus{border-color:#c4b5fd;box-shadow:0 0 0 4px rgba(139,92,246,.15)}
+  .stack{display:flex;flex-direction:column;gap:10px}
 
-      .status{margin:8px 0 6px;padding:10px;border-radius:12px;border:1px dashed var(--stroke);background:#fff;color:var(--muted)}
-      .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+  .main{display:grid;grid-template-columns:1fr;gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .card::after{content:"";position:absolute;left:-70px;bottom:-70px;width:240px;height:240px;border-radius:40px;transform:rotate(-12deg);
+    background:radial-gradient(140px 140px at 40% 60%, rgba(34,211,238,.16), transparent 60%)}
+  .card h2{margin:0 0 12px;font-size:14px;letter-spacing:.5px;text-transform:uppercase;color:#cbd5e1}
 
-      .result{margin-top:10px;padding:18px;border-radius:14px;border:1px solid var(--stroke);text-align:center;font-weight:900;font-size:22px;background:linear-gradient(180deg,#fff, #fafafa)}
-      .good{border-color:#86efac;color:var(--ok);background:linear-gradient(180deg,#ecfdf5,#f6fff9)}
-      .bad{border-color:#fecaca;color:var(--bad);background:linear-gradient(180deg,#fff1f2,#fff)}
+  .status{margin:8px 0 10px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line);background:#0b1220;color:#e2e8f0;font-weight:700}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.row{grid-template-columns:1fr}}
 
-      footer{margin-top:18px;color:var(--muted);font-size:12px;display:flex;gap:12px;flex-wrap:wrap}
-      code{background:#fff;border:1px solid var(--stroke);padding:2px 6px;border-radius:6px;color:#4b5563}
-    </style>
-  </head>
-  <body>
-    <div class="page">
-      <header>
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+
+  .result{margin-top:10px;padding:16px;border-radius:14px;border:1px solid var(--line);text-align:center;font-weight:900;font-size:18px;background:#0b1220}
+  .ok{border-color:rgba(132,204,22,.65);background:linear-gradient(180deg,rgba(132,204,22,.15),#0b1220);color:#bbf7d0}
+  .bad{border-color:rgba(251,113,133,.65);background:linear-gradient(180deg,rgba(251,113,133,.15),#0b1220);color:#fecdd3}
+
+  .debugbar{position:sticky;bottom:0;left:0;right:0;padding:10px 0;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(11,15,26,.85) 30%, rgba(11,15,26,.95));backdrop-filter:blur(6px);border-top:1px solid var(--line)}
+  .debug{font-family:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;font-size:12px;line-height:1.55;background:#0b1220;color:#e2e8f0;border:1px solid #0f1c33;border-radius:12px;padding:10px;max-height:200px;overflow:auto;margin:0 18px}
+
+  .loading{position:relative}
+  .loading::after{content:"";position:absolute;right:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;border-radius:50%;border:3px solid rgba(148,163,184,.35);border-top-color:var(--cyan);animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:translateY(-50%) rotate(1turn)}}
+</style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Sidebar: network, connect, contract -->
+    <aside class="sidebar">
+      <div class="panel">
         <div class="brand">
-          <span class="tag">ZAMA FHEVM</span>
-          <h1>FHE Weight Trend</h1>
+          <div class="logo"></div>
+          <div>
+            <h1>Blind Barter</h1>
+            <div class="subtitle">Private fairness on Zama FHEVM</div>
+          </div>
         </div>
-        <span class="pill">Network: <b>Sepolia</b></span>
-      </header>
+        <div class="stack">
+          <span id="netPill" class="pill">Network: <b>Sepolia</b></span>
+          <button id="connect" class="btn primary">Connect Wallet</button>
+        </div>
+        <div class="field" style="margin-top:14px">
+          <label>Contract (Sepolia)</label>
+          <input id="ctr" type="text" value="0x31aEeaf592237e405c2f31cc03Cc18d93634013c" />
+        </div>
+      </div>
+    </aside>
 
-      <section class="grid">
-        <!-- ===== Sidebar ===== -->
-        <aside class="side">
-          <div class="card">
-            <h2>Connect</h2>
-            <button id="btnConnect" class="btn b-connect" style="width:100%">🔗 Connect Wallet</button>
+    <!-- Main content: two cards stacked -->
+    <main class="main">
+      <!-- Create / Join -->
+      <section class="card">
+        <h2>Create / Join Barter</h2>
+        <div id="status" class="status">Waiting for connection…</div>
+
+        <div class="row">
+          <div class="field">
+            <label>Counterparty (address)</label>
+            <input id="counterparty" type="text" placeholder="0x…" />
           </div>
-
-          <div class="card">
-            <h2>Contract</h2>
-            <div class="row">
-              <label>Address</label>
-              <input id="ctrAddr" value="0xfbe76c2f2944e73816f23947961a0cbc610bf386" readonly />
-            </div>
-            <div class="row">
-              <label>KMS</label>
-              <input id="kmsAddr" value="0x1364cBBf2cDF5032C47d8226a6f6FBD2AFCDacAC" readonly />
-            </div>
+          <div class="field">
+            <label>Tolerance (%)</label>
+            <input id="tolPct" type="number" min="0" max="100" step="0.01" value="5" />
           </div>
-
-          <div class="card">
-            <h2>About</h2>
-            <div class="status">
-              Encrypt a <b>uint16</b> weight in the browser, submit, and read a public trend only:
-              <code>0=↓</code>, <code>1=→</code>, <code>2=↑</code>. Your exact weight stays private.
-            </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Existing Barter ID</label>
+            <input id="barterId" type="number" min="1" placeholder="e.g., 1" />
           </div>
-        </aside>
-
-        <!-- ===== Main ===== -->
-        <main>
-          <div class="card">
-            <h2>Submit Weight (Encrypted)</h2>
-            <div id="status" class="status">Waiting for connection…</div>
-
-            <div class="row-2">
-              <div>
-                <label>Current weight (0..65535)</label>
-                <input id="weight" type="number" min="0" max="65535" placeholder="e.g., 82" disabled />
-              </div>
-              <div>
-                <label>Units</label>
-                <input value="kg (display only)" disabled />
-              </div>
-            </div>
-
-            <div class="actions">
-              <button id="btnSubmit" class="btn b-action" disabled style="min-width:240px">⚡ Submit & Compare</button>
-            </div>
-
-            <div id="trend" class="result hidden">–</div>
+          <div class="field" style="display:flex;align-items:flex-end;gap:10px;">
+            <button id="create" class="btn alt" disabled>➕ Create</button>
+            <button id="loadInfo" class="btn ghost" disabled>ℹ️ Info</button>
+            <button id="cancel" class="btn danger" disabled>🛑 Cancel</button>
           </div>
-        </main>
+        </div>
+        <div id="info" class="subtitle"></div>
       </section>
 
-      <footer>
-        <div>Contract: <code>0xfbe76c2f2944e73816f23947961a0cbc610bf386</code></div>
-        <div>KMS: <code>0x1364cBBf2cDF5032C47d8226a6f6FBD2AFCDacAC</code></div>
-      </footer>
-    </div>
+      <!-- Valuation & Result -->
+      <section class="card">
+        <h2>Submit Valuation & Compute</h2>
+        <div class="row">
+          <div class="field">
+            <label>Your Valuation (integer units, e.g., cents)</label>
+            <input id="valuation" type="number" min="0" step="1" placeholder="e.g., 125000" disabled />
+          </div>
+          <div class="field" style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap">
+            <button id="submit" class="btn primary" disabled>🔐 Submit & Maybe Compute</button>
+            <button id="compute" class="btn ghost" disabled>🧮 Force Compute</button>
+            <button id="getResult" class="btn ghost" disabled>🔓 Decrypt Result</button>
+          </div>
+        </div>
+        <div id="result" class="result">—</div>
+      </section>
+    </main>
+  </div>
 
-    <!-- Zama Relayer SDK (official) -->
-    <script type="module" crossorigin src="https://cdn.zama.ai/relayer-sdk-js/0.1.2/relayer-sdk-js.js"></script>
-    <!-- ethers v6 -->
-    <script type="module" crossorigin src="https://cdn.jsdelivr.net/npm/ethers@6.15.0/+esm"></script>
+  <footer class="debugbar"><div id="debug" class="debug"></div></footer>
 
-    <script type="module">
-      import { BrowserProvider, Contract, getAddress } from "https://cdn.jsdelivr.net/npm/ethers@6.15.0/+esm";
-      import { initSDK, createInstance, SepoliaConfig } from "https://cdn.zama.ai/relayer-sdk-js/0.1.2/relayer-sdk-js.js";
 
-      // ====== Config ======
-      const CONTRACT_ADDRESS = "0xfbe76c2f2944e73816f23947961a0cbc610bf386"; // deployed FHEWeightTrend
-      const KMS_ADDRESS      = "0x1364cBBf2cDF5032C47d8226a6f6FBD2AFCDacAC";
-      const RELAYER_URL      = "https://relayer.testnet.zama.cloud";
-      const GATEWAY_URL      = "https://gateway.sepolia.zama.ai/";
+  <!-- Zama Relayer SDK (official) -->
+  <script type="module" crossorigin src="https://cdn.zama.ai/relayer-sdk-js/0.1.2/relayer-sdk-js.js"></script>
+  <!-- ethers v6 -->
+  <script type="module" crossorigin src="https://cdn.jsdelivr.net/npm/ethers@6.15.0/+esm"></script>
 
-      // ====== ABI (only what's used) ======
-      const abi = [
-        { inputs:[ { name:"weightExt", type:"bytes32" }, { name:"proof", type:"bytes" } ], name:"submitWeight", outputs:[ { name:"", type:"bytes32" } ], stateMutability:"nonpayable", type:"function" },
-        { anonymous:false, inputs:[ { indexed:true, name:"user", type:"address" }, { indexed:false, name:"trendHandle", type:"bytes32" } ], name:"WeightSubmitted", type:"event" },
-      ];
+  <script type="module">
+    import { BrowserProvider, Contract, getAddress } from "https://cdn.jsdelivr.net/npm/ethers@6.15.0/+esm";
+    import { initSDK, createInstance, SepoliaConfig } from "https://cdn.zama.ai/relayer-sdk-js/0.1.2/relayer-sdk-js.js";
 
-      // ====== DOM ======
-      const $ = (id) => document.getElementById(id);
-      const el = { btnConnect: $("btnConnect"), status: $("status"), weight: $("weight"), btnSubmit: $("btnSubmit"), trend: $("trend") };
-      let provider, signer, user, contract, relayer;
-      const setStatus = (t) => el.status.textContent = t;
-      const log = (m) => console.log(`[FHEWeightTrend] ${m}`);
-      const showTrend = (code) => {
-        const map = { 0: {text: "↓ DOWN", cls: "bad"}, 1: {text: "→ SAME", cls: ""}, 2: {text: "↑ UP", cls: "good"} };
-        const m = map[Number(code)] || { text: String(code), cls: "" };
-        el.trend.classList.remove("hidden","good","bad");
-        if (m.cls) el.trend.classList.add(m.cls);
-        el.trend.textContent = `Trend: ${m.text}`;
-      };
+    // DOM helpers
+    const $ = id => document.getElementById(id);
+    const connectBtn = $("connect");
+    const statusEl = $("status");
+    const infoEl = $("info");
+    const resultEl = $("result");
+    const debugEl = $("debug");
 
-      // ====== Connect ======
-      async function connect(){
-        el.btnConnect.disabled = true;
+    const ctrInput = $("ctr");
+    const counterpartyInput = $("counterparty");
+    const tolPctInput = $("tolPct");
+    const barterIdInput = $("barterId");
+
+    const createBtn = $("create");
+    const loadInfoBtn = $("loadInfo");
+    const cancelBtn = $("cancel");
+
+    const valuationInput = $("valuation");
+    const submitBtn = $("submit");
+    const computeBtn = $("compute");
+    const getResultBtn = $("getResult");
+
+    // Config
+    const DEFAULT_CONTRACT = ctrInput.value.trim();
+    const RELAYER_URL = "https://relayer.testnet.zama.cloud";
+    const GATEWAY_URL = "https://gateway.sepolia.zama.ai/";
+    const SEPOLIA_CHAIN_HEX = "0xaa36a7"; // 11155111
+    const SEPOLIA_CHAIN_ID = 11155111n;
+
+    // ABI subset
+    const abi = [
+      { inputs: [], name: "version", outputs: [{ type: "string" }], stateMutability: "pure", type: "function" },
+      { inputs: [{ name: "counterparty", type: "address" }, { name: "tolBps", type: "uint16" }], name: "createBarter", outputs: [{ type: "uint256" }], stateMutability: "nonpayable", type: "function" },
+      { inputs: [{ name: "id", type: "uint256" }, { name: "valExt", type: "bytes32" }, { name: "proof", type: "bytes" }], name: "submitValuation", outputs: [], stateMutability: "nonpayable", type: "function" },
+      { inputs: [{ name: "id", type: "uint256" }, { name: "valExt", type: "bytes32" }, { name: "proof", type: "bytes" }], name: "submitAndCompute", outputs: [{ type: "bytes32" }], stateMutability: "nonpayable", type: "function" },
+      { inputs: [{ name: "id", type: "uint256" }], name: "computeFairness", outputs: [{ type: "bytes32" }], stateMutability: "nonpayable", type: "function" },
+      { inputs: [{ name: "id", type: "uint256" }], name: "cancel", outputs: [], stateMutability: "nonpayable", type: "function" },
+      { inputs: [{ name: "id", type: "uint256" }], name: "getBarterInfo", outputs: [
+        { name: "partyA", type: "address" },
+        { name: "partyB", type: "address" },
+        { name: "tolBps", type: "uint16" },
+        { name: "hasA", type: "bool" },
+        { name: "hasB", type: "bool" },
+        { name: "hasResult", type: "bool" },
+        { name: "canceled", type: "bool" }
+      ], stateMutability: "view", type: "function" },
+      { inputs: [{ name: "id", type: "uint256" }], name: "getResultHandle", outputs: [{ type: "bytes32" }], stateMutability: "view", type: "function" },
+      // events
+      { anonymous:false, inputs:[{indexed:true,name:"id",type:"uint256"},{indexed:true,name:"partyA",type:"address"},{indexed:true,name:"partyB",type:"address"},{indexed:false,name:"tolBps",type:"uint16"}], name:"BarterCreated", type:"event"},
+      { anonymous:false, inputs:[{indexed:true,name:"id",type:"uint256"},{indexed:true,name:"party",type:"address"}], name:"ValuationSubmitted", type:"event"},
+      { anonymous:false, inputs:[{indexed:true,name:"id",type:"uint256"},{indexed:false,name:"resultHandle",type:"bytes32"}], name:"FairnessComputed", type:"event"},
+      { anonymous:false, inputs:[{indexed:true,name:"id",type:"uint256"}], name:"BarterCanceled", type:"event"}
+    ];
+
+    let provider, signer, user, relayer, contract;
+    let lastResultHandle = null;
+
+    // logger
+    let step = 0;
+    function log(...args){
+      const ts = new Date().toLocaleTimeString();
+      const msg = `[${++step}] ${ts} — ${args.join(" ")}`;
+      debugEl.textContent += msg + "\n";
+      debugEl.scrollTop = debugEl.scrollHeight;
+      console.log(msg);
+    }
+
+    async function ensureSepolia(){
+      if (!window.ethereum) throw new Error("MetaMask not found");
+      const current = await window.ethereum.request({ method: "eth_chainId" });
+      if (BigInt(current) !== SEPOLIA_CHAIN_ID){
+        log(`Switching network to Sepolia (from ${current})…`);
         try{
-          if(!window.ethereum) throw new Error("MetaMask not found");
-          const providerRaw = new BrowserProvider(window.ethereum);
-          await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0xaa36a7" }] });
-          await providerRaw.send("eth_requestAccounts", []);
-          const s = await providerRaw.getSigner();
-          const addr = await s.getAddress();
-          const net = await providerRaw.getNetwork();
-          if(net.chainId !== 11155111n) throw new Error("Please switch to Sepolia");
-          provider = providerRaw; signer = s; user = addr;
-
-          setStatus(`Connected: ${user.slice(0,6)}…${user.slice(-4)}`);
-          [el.weight, el.btnSubmit].forEach(x => x.disabled = false);
-
-          // Init Relayer SDK
-          await initSDK();
-          const relayerCfg = { ...SepoliaConfig, network: window.ethereum, relayerUrl: RELAYER_URL, gatewayUrl: GATEWAY_URL, debug: true };
-          const kmsCode = await provider.getCode(KMS_ADDRESS); if(kmsCode === "0x") throw new Error("KMS not found");
-          const ctrCode = await provider.getCode(CONTRACT_ADDRESS); if(ctrCode === "0x") throw new Error("Contract not found");
-          relayer = await createInstance(relayerCfg);
-          log("Relayer ready ✅");
-
-          // Contract
-          contract = new Contract(CONTRACT_ADDRESS, abi, signer);
-          log(`Contract initialized: ${CONTRACT_ADDRESS}`);
-        }catch(e){ setStatus(`❌ ${e.message}`); log(`connect error: ${e?.message||e}`); el.btnConnect.disabled=false; }
+          await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: SEPOLIA_CHAIN_HEX }] });
+        }catch(err){
+          if (err?.code === 4902){
+            await window.ethereum.request({ method: "wallet_addEthereumChain", params:[{ chainId: SEPOLIA_CHAIN_HEX, chainName: "Sepolia", nativeCurrency:{ name:"SepoliaETH", symbol:"SEP", decimals:18 }, rpcUrls:["https://sepolia.infura.io/v3/"], blockExplorerUrls:["https://sepolia.etherscan.io"] }] });
+          } else { throw err; }
+        }
       }
-      el.btnConnect.addEventListener("click", connect);
-      if(window.ethereum){ window.ethereum.on?.("chainChanged",()=>window.location.reload()); window.ethereum.on?.("accountsChanged",()=>window.location.reload()); }
+    }
 
-      // ====== Encrypt & Submit ======
-      el.btnSubmit.addEventListener("click", async () => {
-        try{
-          if(!signer || !relayer || !contract) throw new Error("Connect wallet first");
-          const w = parseInt(el.weight.value);
-          if(!(w >= 0 && w <= 65535)) throw new Error("Weight must be 0..65535");
+    async function connect(){
+      connectBtn.classList.add("loading");
+      try{
+        await ensureSepolia();
+        provider = new BrowserProvider(window.ethereum);
+        await provider.send("eth_requestAccounts", []);
+        signer = await provider.getSigner();
+        user = await signer.getAddress();
+        const net = await provider.getNetwork();
+        if (net.chainId !== SEPOLIA_CHAIN_ID) throw new Error("Please switch to Sepolia");
 
-          el.btnSubmit.disabled = true; setStatus("Encrypting & sending…"); el.trend.classList.add("hidden");
+        statusEl.textContent = `Connected: ${user.slice(0,6)}…${user.slice(-4)}`;
+        connectBtn.disabled = true; connectBtn.textContent = `Connected · ${user.slice(0,6)}…${user.slice(-4)}`;
+        [createBtn, loadInfoBtn, cancelBtn, valuationInput, submitBtn, computeBtn, getResultBtn].forEach(b=>b.disabled=false);
 
-          // Encrypt euint16
-          const buf = relayer.createEncryptedInput(getAddress(CONTRACT_ADDRESS), getAddress(user));
-          if(typeof buf.add16 !== "function") throw new Error("SDK: add16() not available");
-          buf.add16(BigInt(w));
-          const { handles, inputProof } = await buf.encrypt();
-          const weightExt = handles[0];
-          const proof = inputProof;
-          log(`Encrypted weight → handle=${typeof weightExt === 'string' ? weightExt : '(bytes)'}; proofLen=${(proof?.length)||0}`);
+        // init Relayer SDK
+        log("Initializing Relayer SDK…");
+        await initSDK();
+        const config = { ...SepoliaConfig, network: window.ethereum, relayerUrl: RELAYER_URL, gatewayUrl: GATEWAY_URL, debug: true };
+        relayer = await createInstance(config);
+        log("Relayer ready ✅");
 
-          const tx = await contract.submitWeight(weightExt, proof, { gasLimit: 1_000_000 });
-          log(`txHash: ${tx.hash}`);
-          const receipt = await tx.wait();
+        // contract
+        const addr = getAddress(ctrInput.value.trim() || DEFAULT_CONTRACT);
+        contract = new Contract(addr, abi, signer);
+        log("Contract:", addr);
 
-          let trendHandle;
-          for(const lg of receipt.logs){
-            try{ const p = contract.interface.parseLog(lg); if(p && p.name === "WeightSubmitted"){ trendHandle = p.args.trendHandle; break; } }catch{}
-          }
-          if(!trendHandle) throw new Error("Trend handle not found in receipt");
+        // listen to events (optional)
+        contract.on("FairnessComputed", (id, handle)=>{
+          log(`Event FairnessComputed id=${String(id)} handle=${handle}`);
+          lastResultHandle = handle;
+        });
 
-          const out = await relayer.publicDecrypt([trendHandle]);
-          const code = Array.isArray(out) ? out[0] : (out[trendHandle] ?? out[String(trendHandle)]);
-          const n = (typeof code === 'bigint') ? Number(code) : Number(code||0);
-          showTrend(n);
-          setStatus("✅ Done");
-        }catch(e){ setStatus(`❌ ${e.message}`); log(`submit error: ${e?.message||e}`); }
-        finally{ el.btnSubmit.disabled = false; }
-      });
-    </script>
-  </body>
+      }catch(e){
+        console.error(e); log("Connect error:", e?.message || e);
+        statusEl.textContent = `❌ ${e?.message || e}`;
+      }finally{
+        connectBtn.classList.remove("loading");
+      }
+    }
+
+    connectBtn.addEventListener("click", connect);
+    if (window.ethereum?.on){
+      window.ethereum.on("chainChanged", ()=>window.location.reload());
+      window.ethereum.on("accountsChanged", ()=>window.location.reload());
+    }
+
+    // Create barter
+    createBtn.addEventListener("click", async ()=>{
+      try{
+        const counterparty = counterpartyInput.value.trim();
+        if (!counterparty) throw new Error("Counterparty required");
+        const tolPct = Number(tolPctInput.value || 0);
+        if (tolPct < 0 || tolPct > 100) throw new Error("Tolerance must be 0..100% ");
+        const tolBps = Math.round(tolPct * 100);
+
+        createBtn.classList.add("loading");
+        log("Creating barter…", counterparty, `${tolPct}%`);
+        const tx = await contract.createBarter(getAddress(counterparty), tolBps, { gasLimit: 1_000_000 });
+        log("tx:", tx.hash);
+        const receipt = await tx.wait();
+        // try to read id from event or from receipt's contract address storage (simpler: parse events)
+        let newId = null;
+        for (const lg of receipt.logs){
+          try{
+            const parsed = contract.interface.parseLog(lg);
+            if (parsed?.name === "BarterCreated") { newId = Number(parsed.args.id); break; }
+          }catch{}
+        }
+        if (!newId){
+          // fallback: ask user to input id manually (or read total from view if exposed)
+          log("BarterCreated event not parsed; please use Load Info with your new ID.");
+          statusEl.textContent = "Barter created. Use Load Info with your new ID.";
+        } else {
+          barterIdInput.value = String(newId);
+          statusEl.textContent = `Barter #${newId} created`;
+          log(`Barter #${newId} created`);
+        }
+      }catch(e){
+        console.error(e); log("Create error:", e?.message || e);
+        statusEl.textContent = `❌ ${e?.message || e}`;
+      }finally{ createBtn.classList.remove("loading"); }
+    });
+
+    // Load info
+    loadInfoBtn.addEventListener("click", async ()=>{
+      try{
+        const id = Number(barterIdInput.value);
+        if (!id) throw new Error("Enter barter ID");
+        const info = await contract.getBarterInfo(id);
+        const tolBps = Number(info.tolBps ?? info[2]);
+        const hasA = Boolean(info.hasA ?? info[3]);
+        const hasB = Boolean(info.hasB ?? info[4]);
+        const hasResult = Boolean(info.hasResult ?? info[5]);
+        const canceled = Boolean(info.canceled ?? info[6]);
+        infoEl.textContent = `A=${info.partyA ?? info[0]}, B=${info.partyB ?? info[1]}, tol=${(tolBps/100).toFixed(2)}%, hasA=${hasA}, hasB=${hasB}, result=${hasResult}, canceled=${canceled}`;
+        statusEl.textContent = `Loaded barter #${id}`;
+      }catch(e){ statusEl.textContent = `❌ ${e?.message || e}`; log("Load info error:", e?.message || e); }
+    });
+
+    // Cancel barter
+    cancelBtn.addEventListener("click", async ()=>{
+      try{
+        const id = Number(barterIdInput.value);
+        if (!id) throw new Error("Enter barter ID");
+        cancelBtn.classList.add("loading");
+        const tx = await contract.cancel(id);
+        log("cancel tx:", tx.hash);
+        await tx.wait();
+        statusEl.textContent = `Barter #${id} canceled`;
+      }catch(e){ statusEl.textContent = `❌ ${e?.message || e}`; log("Cancel error:", e?.message || e); }
+      finally{ cancelBtn.classList.remove("loading"); }
+    });
+
+    // Submit valuation (and maybe compute)
+    submitBtn.addEventListener("click", async ()=>{
+      try{
+        const id = Number(barterIdInput.value);
+        if (!id) throw new Error("Enter barter ID");
+        const val = BigInt(valuationInput.value || "0");
+        if (val < 0n) throw new Error("Valuation must be non-negative");
+
+        submitBtn.classList.add("loading");
+        resultEl.textContent = "—"; resultEl.classList.remove("ok","bad");
+
+        // Encrypt one euint64
+        const addr = getAddress(ctrInput.value.trim() || DEFAULT_CONTRACT);
+        const buf = relayer.createEncryptedInput(addr, getAddress(user));
+        buf.add64(val);
+        const { handles, inputProof } = await buf.encrypt();
+        const hVal = handles[0];
+        log("Encrypted handle ready, proof len:", inputProof?.length || 0);
+
+        // Call submitAndCompute (returns ebool handle but we parse event/handle after wait)
+        const tx = await contract.submitAndCompute(id, hVal, inputProof, { gasLimit: 3_000_000 });
+        log("tx:", tx.hash);
+        const receipt = await tx.wait();
+
+        // try fetch handle from event
+        lastResultHandle = null;
+        for (const lg of receipt.logs){
+          try{
+            const parsed = contract.interface.parseLog(lg);
+            if (parsed?.name === "FairnessComputed") { lastResultHandle = parsed.args.resultHandle; break; }
+          }catch{}
+        }
+
+        // if not found, maybe second party hasn't submitted yet
+        if (!lastResultHandle){
+          statusEl.textContent = `Valuation submitted. Waiting for counterparty…`;
+        } else {
+          statusEl.textContent = `Valuation submitted. Result available.`;
+        }
+      }catch(e){ statusEl.textContent = `❌ ${e?.message || e}`; log("Submit error:", e?.message || e); }
+      finally{ submitBtn.classList.remove("loading"); }
+    });
+
+    // Force compute (if both submitted)
+    computeBtn.addEventListener("click", async ()=>{
+      try{
+        const id = Number(barterIdInput.value);
+        if (!id) throw new Error("Enter barter ID");
+        computeBtn.classList.add("loading");
+        const tx = await contract.computeFairness(id, { gasLimit: 2_000_000 });
+        log("compute tx:", tx.hash);
+        const receipt = await tx.wait();
+        lastResultHandle = null;
+        for (const lg of receipt.logs){
+          try{ const parsed = contract.interface.parseLog(lg); if (parsed?.name === "FairnessComputed"){ lastResultHandle = parsed.args.resultHandle; break; } }catch{}
+        }
+        if (lastResultHandle){ statusEl.textContent = "Result available"; } else { statusEl.textContent = "No result yet (need both valuations)"; }
+      }catch(e){ statusEl.textContent = `❌ ${e?.message || e}`; log("Compute error:", e?.message || e); }
+      finally{ computeBtn.classList.remove("loading"); }
+    });
+
+    // Decrypt result (public)
+    getResultBtn.addEventListener("click", async ()=>{
+      try{
+        const id = Number(barterIdInput.value);
+        if (!id) throw new Error("Enter barter ID");
+        getResultBtn.classList.add("loading");
+
+        let handle = lastResultHandle;
+        if (!handle){
+          // fallback: read handle from view (if result exists)
+          try{ handle = await contract.getResultHandle(id); }catch{}
+        }
+        if (!handle || /^0x0+$/.test(String(handle))) throw new Error("Result handle not found");
+
+        log("Decrypting handle:", handle);
+        const out = await relayer.publicDecrypt([handle]);
+        const val = Array.isArray(out) ? out[0] : (out[handle] ?? out[String(handle)]);
+        const fair = (typeof val === 'bigint') ? (val === 1n) : (Number(val) === 1);
+        resultEl.textContent = fair ? "✅ Access: Fair Exchange" : "⛔ Access: Not Fair";
+        resultEl.classList.toggle("ok", fair);
+        resultEl.classList.toggle("bad", !fair);
+        statusEl.textContent = "Done";
+      }catch(e){ statusEl.textContent = `❌ ${e?.message || e}`; log("Decrypt error:", e?.message || e); }
+      finally{ getResultBtn.classList.remove("loading"); }
+    });
+  </script>
+</body>
 </html>
